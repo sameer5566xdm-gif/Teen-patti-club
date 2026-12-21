@@ -3,89 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teen Patti Club — Admin Panel</title>
+  <title>Teen Patti Club - Admin Panel</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0c1310; color: #f3f6f4; padding: 16px; }
-    .card { background: #15221c; border: 1px solid #2b4237; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    h1, h2 { margin: 0 0 10px; color: #f2c94c; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .stat { background: #0e1813; padding: 12px; border-radius: 10px; border: 1px solid #24382f; }
-    .stat b { font-size: 22px; display: block; color: #fff; }
-    input, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #355245; font-size: 14px; }
-    input { background: #0c1310; color: #fff; width: 100%; }
-    button { cursor: pointer; font-weight: 600; background: #d4af37; color: #111; border: none; }
-    button.alt { background: #263b31; color: #fff; border: 1px solid #3c5d4d; }
-    button.danger { background: #8f2d2d; color: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #24382f; }
-    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; }
-    .on { background: #1b5e3a; color: #b7f5d0; }
-    .off { background: #333c38; color: #b6c2bc; }
-    .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .controls input { width: 90px; padding: 6px 8px; }
-    .controls button { padding: 6px 10px; font-size: 12px; }
-    .login-box { max-width: 360px; margin: 70px auto; }
-    .muted { color: #9db0a6; font-size: 12px; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .card { max-width: 960px; margin: 24px auto; background: #1e293b; border-radius: 12px; padding: 20px; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; font-size: 14px; }
+    input { background: #0f172a; color: #fff; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+    button { background: #eab308; color: #0f172a; font-weight: 700; cursor: pointer; border: none; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { padding: 10px; border-bottom: 1px solid #334155; text-align: left; font-size: 14px; }
+    .err { color: #f87171; margin-top: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; margin-right: 6px; }
   </style>
 </head>
 <body>
-  <div id="loginView" class="card login-box">
+  <div id="loginBox" class="card" style="max-width:420px;">
     <h2>Admin Login</h2>
-    <p class="muted">सिर्फ आपके लिए — यूज़र्स और कॉइन कंट्रोल</p>
-    <input id="pinInput" type="password" placeholder="Admin PIN डालें" />
-    <br /><br />
-    <button style="width:100%" onclick="loginAdmin()">Unlock Panel</button>
-    <p id="loginErr" class="muted" style="color:#ff8a8a"></p>
+    <input id="adminEmail" type="email" placeholder="Admin Email" autocomplete="username" />
+    <input id="adminPass" type="password" placeholder="Admin Password" autocomplete="current-password" />
+    <button id="loginBtn" style="width:100%;">Login</button>
+    <p id="loginErr" class="err"></p>
   </div>
 
-  <div id="panelView" style="display:none; max-width:1100px; margin:0 auto;">
-    <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+  <div id="dashBox" class="card" style="display:none;">
+    <div class="top">
       <div>
-        <h1>Teen Patti Admin Panel</h1>
-        <span class="muted">Project: teen-patti-8ff6c • Live Firestore Sync</span>
+        <h2 style="margin:0;">Teen Patti Club — Users</h2>
+        <small id="adminInfo"></small>
       </div>
-      <button class="alt" onclick="logoutAdmin()">Lock</button>
-    </div>
-
-    <div class="grid" style="margin-bottom:14px;">
-      <div class="card stat"><span class="muted">कुल यूज़र्स</span><b id="totalUsers">0</b></div>
-      <div class="card stat"><span class="muted">ऑनलाइन प्लेयर्स</span><b id="onlineUsers">0</b></div>
-      <div class="card stat"><span class="muted">एक्टिव रूम्स</span><b id="activeRooms">0</b></div>
-      <div class="card stat"><span class="muted">कुल सर्कुलेटिंग कॉइन्स</span><b id="totalCoins">0</b></div>
-    </div>
-
-    <div class="card">
-      <h2>सारे यूज़र्स और कॉइन डिपॉजिट / कटौती</h2>
-      <input id="searchUser" placeholder="Username सर्च करें..." oninput="renderUsers()" style="margin-bottom:12px;" />
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Status</th>
-              <th>Coins</th>
-              <th>Coin Deposit / Deduct</th>
-            </tr>
-          </thead>
-          <tbody id="usersBody"></tbody>
-        </table>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="searchInput" type="text" placeholder="Search name/email..." style="width:220px; margin:0;" />
+        <button id="logoutBtn">Logout</button>
       </div>
     </div>
 
-    <div class="card">
-      <h2>लाइव रूम्स / टेबल्स</h2>
-      <div id="roomsList" class="muted">कोई रूम लोड नहीं हुआ।</div>
-    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Coins</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="usersBody"></tbody>
+    </table>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const ADMIN_PIN = "2026";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDboIUSDxpr0bU6eLmdmroV2xNRxpm7TxA",
@@ -98,115 +69,114 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
+    let unsub = null;
     let allUsers = [];
-    let unsubUsers = null;
-    let unsubRooms = null;
 
-    window.loginAdmin = function () {
-      const val = document.getElementById("pinInput").value.trim();
-      if (val !== ADMIN_PIN) {
-        document.getElementById("loginErr").textContent = "गलत PIN!";
-        return;
-      }
-      sessionStorage.setItem("tp_admin_ok", "1");
-      showPanel();
-    };
+    const loginBox = document.getElementById("loginBox");
+    const dashBox = document.getElementById("dashBox");
+    const loginErr = document.getElementById("loginErr");
+    const usersBody = document.getElementById("usersBody");
+    const searchInput = document.getElementById("searchInput");
 
-    window.logoutAdmin = function () {
-      sessionStorage.removeItem("tp_admin_ok");
-      location.reload();
-    };
+    function renderUsers() {
+      const q = searchInput.value.trim().toLowerCase();
+      const rows = allUsers.filter(u =>
+        !q ||
+        (u.name || "").toLowerCase().includes(q) ||
+        (u.email || "").toLowerCase().includes(q)
+      );
 
-    function showPanel() {
-      document.getElementById("loginView").style.display = "none";
-      document.getElementById("panelView").style.display = "block";
-      startListeners();
-    }
-
-    function startListeners() {
-      if (unsubUsers) unsubUsers();
-      if (unsubRooms) unsubRooms();
-
-      unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
-        allUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        const now = Date.now();
-        const onlineCount = allUsers.filter((u) => {
-          const t = u.lastSeen?.toMillis ? u.lastSeen.toMillis() : (u.lastSeen || 0);
-          return u.online === true || (now - t < 120000);
-        }).length;
-        const coinsSum = allUsers.reduce((s, u) => s + Number(u.coins || 0), 0);
-
-        document.getElementById("totalUsers").textContent = allUsers.length;
-        document.getElementById("onlineUsers").textContent = onlineCount;
-        document.getElementById("totalCoins").textContent = coinsSum;
-        renderUsers();
-      });
-
-      unsubRooms = onSnapshot(collection(db, "rooms"), (snap) => {
-        const rooms = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        document.getElementById("activeRooms").textContent = rooms.length;
-        const box = document.getElementById("roomsList");
-        if (!rooms.length) {
-          box.innerHTML = "<span class='muted'>अभी कोई एक्टिव रूम नहीं है।</span>";
-          return;
-        }
-        box.innerHTML = rooms.map((r) => `
-          <div style="padding:8px 0;border-bottom:1px solid #24382f;">
-            <b>Room: ${r.id}</b> — Boot: ₹${r.boot || 0} • Pot: ${r.pot || 0} • Players: ${(r.players || []).map(p => p.name || p).join(", ") || "-"}
-          </div>
-        `).join("");
-      });
-    }
-
-    window.renderUsers = function () {
-      const q = (document.getElementById("searchUser").value || "").toLowerCase();
-      const now = Date.now();
-      const filtered = allUsers.filter((u) => (u.username || u.id || "").toLowerCase().includes(q));
-      const tbody = document.getElementById("usersBody");
-
-      if (!filtered.length) {
-        tbody.innerHTML = "<tr><td colspan='4' class='muted'>कोई यूज़र नहीं मिला।</td></tr>";
-        return;
-      }
-
-      tbody.innerHTML = filtered.map((u) => {
-        const t = u.lastSeen?.toMillis ? u.lastSeen.toMillis() : (u.lastSeen || 0);
-        const isOnline = u.online === true || (now - t < 120000);
-        const coins = Number(u.coins || 0);
-        return `
-          <tr>
-            <td><b>${u.username || u.id}</b></td>
-            <td><span class="pill ${isOnline ? "on" : "off"}">${isOnline ? "Online" : "Offline"}</span></td>
-            <td><b>${coins}</b></td>
-            <td>
-              <div class="controls">
-                <input type="number" min="1" id="amt-${u.id}" placeholder="Coins" />
-                <button onclick="changeCoins('${u.id}', 1)">+ Deposit</button>
-                <button class="danger" onclick="changeCoins('${u.id}', -1)">- Deduct</button>
-              </div>
-            </td>
-          </tr>
+      usersBody.innerHTML = "";
+      for (const u of rows) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${u.name || "-"}</td>
+          <td>${u.email || "-"}</td>
+          <td>${u.role || "user"}</td>
+          <td>${u.coins ?? 0}</td>
+          <td>${u.blocked ? "Blocked" : "Active"}</td>
+          <td>
+            <button class="btn-sm add100" data-id="${u.id}">+100</button>
+            <button class="btn-sm setCoins" data-id="${u.id}">Set</button>
+            <button class="btn-sm toggleBlock" data-id="${u.id}">${u.blocked ? "Unblock" : "Block"}</button>
+          </td>
         `;
-      }).join("");
-    };
+        usersBody.appendChild(tr);
+      }
 
-    window.changeCoins = async function (userId, dir) {
-      const input = document.getElementById(`amt-${userId}`);
-      const amt = parseInt(input.value, 10);
-      if (!amt || amt <= 0) return alert("सही coin amount डालें।");
-      const delta = dir * amt;
-      await updateDoc(doc(db, "users", userId), {
-        coins: increment(delta),
-        updatedAt: serverTimestamp()
+      usersBody.querySelectorAll(".add100").forEach(btn => {
+        btn.onclick = async () => {
+          const ref = doc(db, "users", btn.dataset.id);
+          const snap = await getDoc(ref);
+          const cur = snap.exists() ? (snap.data().coins ?? 0) : 0;
+          await updateDoc(ref, { coins: cur + 100 });
+        };
       });
-      input.value = "";
+
+      usersBody.querySelectorAll(".setCoins").forEach(btn => {
+        btn.onclick = async () => {
+          const val = prompt("Naya coin balance daalein:");
+          if (val === null) return;
+          const num = Number(val);
+          if (!Number.isFinite(num) || num < 0) return alert("Valid number daalein.");
+          await updateDoc(doc(db, "users", btn.dataset.id), { coins: Math.floor(num) });
+        };
+      });
+
+      usersBody.querySelectorAll(".toggleBlock").forEach(btn => {
+        btn.onclick = async () => {
+          const ref = doc(db, "users", btn.dataset.id);
+          const snap = await getDoc(ref);
+          const cur = snap.exists() ? !!snap.data().blocked : false;
+          await updateDoc(ref, { blocked: !cur });
+        };
+      });
+    }
+
+    searchInput.addEventListener("input", renderUsers);
+
+    document.getElementById("loginBtn").onclick = async () => {
+      loginErr.textContent = "";
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        loginErr.textContent = e.message;
+      }
     };
 
-    if (sessionStorage.getItem("tp_admin_ok") === "1") {
-      showPanel();
-    }
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (unsub) { unsub(); unsub = null; }
+      if (!user) {
+        loginBox.style.display = "block";
+        dashBox.style.display = "none";
+        return;
+      }
+
+      const meSnap = await getDoc(doc(db, "users", user.uid));
+      if (!meSnap.exists() || meSnap.data().role !== "admin") {
+        loginErr.textContent = "Is account ko admin access nahi hai.";
+        await signOut(auth);
+        return;
+      }
+
+      document.getElementById("adminInfo").textContent = `Logged in: ${user.email}`;
+      loginBox.style.display = "none";
+      dashBox.style.display = "block";
+
+      unsub = onSnapshot(collection(db, "users"), (snap) => {
+        allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderUsers();
+      }, (err) => {
+        alert("Firestore error: " + err.message);
+      });
+    });
   </script>
 </body>
 </html>
