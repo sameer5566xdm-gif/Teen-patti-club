@@ -3,114 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Royal Teen Patti Club</title>
+  <title>Teen Patti Club - Admin Panel</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #09140f; color: #f4f7f5; min-height: 100vh; }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 14px; }
-    .card { background: #12241c; border: 1px solid #2b4a3c; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-    h1, h2, h3 { margin: 0 0 8px; color: #f2c94c; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #355847; font-size: 14px; }
-    input, select { background: #0b1611; color: #fff; flex: 1; min-width: 140px; }
-    button { background: #d4af37; color: #111; font-weight: 700; border: none; cursor: pointer; }
-    button.sec { background: #223b30; color: #fff; border: 1px solid #3e6453; }
-    button.red { background: #8f2d2d; color: #fff; }
-    .badge { background: #0c1913; border: 1px solid #2c4c3d; padding: 6px 12px; border-radius: 999px; font-weight: 700; color: #ffd966; }
-    .note { color: #b7cbc1; font-size: 12px; margin-top: 8px; }
-    .table-felt { background: radial-gradient(circle, #185c3b 0%, #0d3a24 75%, #082416 100%); border: 4px solid #c9a236; border-radius: 999px; padding: 24px 16px; text-align: center; margin: 12px 0; }
-    .pot { font-size: 22px; font-weight: 800; color: #ffe07d; }
-    .seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
-    .seat { background: #0d1c15; border: 1px solid #29493a; border-radius: 10px; padding: 10px; font-size: 13px; }
-    .seat.active { border-color: #ffd966; box-shadow: 0 0 0 1px #ffd966; }
-    .cards { display: flex; justify-content: center; gap: 8px; margin: 12px 0; }
-    .playing-card { background: #fff; color: #111; width: 58px; height: 82px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; border: 2px solid #d4af37; }
-    .playing-card.red { color: #c62828; }
-    .playing-card.back { background: linear-gradient(135deg, #7c1d2b, #3a0b13); color: #ffd966; font-size: 14px; }
-    .log { max-height: 150px; overflow-y: auto; font-size: 12px; color: #cfe0d7; background: #0b1611; padding: 10px; border-radius: 10px; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .card { max-width: 960px; margin: 24px auto; background: #1e293b; border-radius: 12px; padding: 20px; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; font-size: 14px; }
+    input { background: #0f172a; color: #fff; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+    button { background: #eab308; color: #0f172a; font-weight: 700; cursor: pointer; border: none; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { padding: 10px; border-bottom: 1px solid #334155; text-align: left; font-size: 14px; }
+    .err { color: #f87171; margin-top: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; margin-right: 6px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="loginBox" class="card" style="max-width:420px;margin:50px auto;">
-      <h1>Royal Teen Patti</h1>
-      <p class="note">Naya account 0 coins se shuru hoga. Self-deposit band hai.</p>
-      <div class="row" style="margin-top:10px;">
-        <input id="usernameInput" placeholder="Apna Username daalein" maxlength="20" />
-        <button onclick="enterClub()">Join</button>
+  <div id="loginBox" class="card" style="max-width:420px;">
+    <h2>Admin Login</h2>
+    <input id="adminEmail" type="email" placeholder="Admin Email" autocomplete="username" />
+    <input id="adminPass" type="password" placeholder="Admin Password" autocomplete="current-password" />
+    <button id="loginBtn" style="width:100%;">Login</button>
+    <p id="loginErr" class="err"></p>
+  </div>
+
+  <div id="dashBox" class="card" style="display:none;">
+    <div class="top">
+      <div>
+        <h2 style="margin:0;">Teen Patti Club — Users</h2>
+        <small id="adminInfo"></small>
       </div>
-      <p id="loginMsg" class="note" style="color:#ff9b9b;"></p>
-    </div>
-
-    <div id="appBox" style="display:none;">
-      <div class="card row" style="justify-content:space-between;">
-        <div>
-          <b id="meName"></b>
-          <div class="note">Coin add karwane ke liye admin se sampark karein.</div>
-        </div>
-        <div class="row">
-          <span class="badge">Coins: <span id="meCoins">0</span></span>
-          <button class="sec" onclick="logoutPlayer()">Exit</button>
-        </div>
-      </div>
-
-      <div id="lobbyBox" class="card">
-        <h2>Private Room Lobby</h2>
-        <div class="row">
-          <select id="bootSelect">
-            <option value="50">Boot 50</option>
-            <option value="100">Boot 100</option>
-            <option value="200">Boot 200</option>
-            <option value="500">Boot 500</option>
-          </select>
-          <button onclick="createRoom()">Create Room</button>
-        </div>
-        <hr style="border:0;border-top:1px solid #264235;margin:14px 0;" />
-        <div class="row">
-          <input id="joinCodeInput" placeholder="6-digit Room Code" maxlength="6" />
-          <button class="sec" onclick="joinRoom()">Join Room</button>
-        </div>
-      </div>
-
-      <div id="tableBox" class="card" style="display:none;">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <b>Room: <span id="roomCode"></span></b>
-            <span class="note">• Boot: <span id="roomBoot"></span></span>
-          </div>
-          <div class="row">
-            <button class="sec" onclick="shareWhatsApp()">WhatsApp Invite</button>
-            <button class="red" onclick="leaveRoom()">Leave</button>
-          </div>
-        </div>
-
-        <div class="table-felt">
-          <div class="note">POT</div>
-          <div class="pot"><span id="roomPot">0</span> Coins</div>
-          <div class="note" id="turnText">Players ka intezar...</div>
-          <div class="cards" id="myCards"></div>
-        </div>
-
-        <div class="row" style="justify-content:center;margin-bottom:10px;">
-          <button class="sec" onclick="startHand()">Deal / Start Hand</button>
-          <button class="sec" onclick="seeCards()">See Cards</button>
-          <button onclick="playChaal(1)">Chaal</button>
-          <button onclick="playChaal(2)">2x Raise</button>
-          <button class="red" onclick="packHand()">Pack</button>
-          <button class="sec" onclick="showWinner()">Show</button>
-        </div>
-
-        <div class="seats" id="seatsGrid"></div>
-        <div class="log" id="gameLog" style="margin-top:10px;"></div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="searchInput" type="text" placeholder="Search name/email..." style="width:220px; margin:0;" />
+        <button id="logoutBtn">Logout</button>
       </div>
     </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Coins</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="usersBody"></tbody>
+    </table>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp, increment
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDboIUSDxpr0bU6eLmdmroV2xNRxpm7TxA",
@@ -123,281 +69,114 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let me = null;
-    let currentRoomId = null;
-    let roomData = null;
-    let unsubUser = null;
-    let unsubRoom = null;
-    let heartbeat = null;
-    let seenMine = false;
+    let unsub = null;
+    let allUsers = [];
 
-    const SUITS = ["♠", "♥", "♦", "♣"];
-    const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
-    const rankLabel = (r) => ({ 11: "J", 12: "Q", 13: "K", 14: "A" }[r] || String(r));
+    const loginBox = document.getElementById("loginBox");
+    const dashBox = document.getElementById("dashBox");
+    const loginErr = document.getElementById("loginErr");
+    const usersBody = document.getElementById("usersBody");
+    const searchInput = document.getElementById("searchInput");
 
-    function draw3Cards() {
-      const deck = [];
-      for (const s of SUITS) for (const r of RANKS) deck.push({ r, s });
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+    function renderUsers() {
+      const q = searchInput.value.trim().toLowerCase();
+      const rows = allUsers.filter(u =>
+        !q ||
+        (u.name || "").toLowerCase().includes(q) ||
+        (u.email || "").toLowerCase().includes(q)
+      );
+
+      usersBody.innerHTML = "";
+      for (const u of rows) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${u.name || "-"}</td>
+          <td>${u.email || "-"}</td>
+          <td>${u.role || "user"}</td>
+          <td>${u.coins ?? 0}</td>
+          <td>${u.blocked ? "Blocked" : "Active"}</td>
+          <td>
+            <button class="btn-sm add100" data-id="${u.id}">+100</button>
+            <button class="btn-sm setCoins" data-id="${u.id}">Set</button>
+            <button class="btn-sm toggleBlock" data-id="${u.id}">${u.blocked ? "Unblock" : "Block"}</button>
+          </td>
+        `;
+        usersBody.appendChild(tr);
       }
-      return deck.slice(0, 3);
+
+      usersBody.querySelectorAll(".add100").forEach(btn => {
+        btn.onclick = async () => {
+          const ref = doc(db, "users", btn.dataset.id);
+          const snap = await getDoc(ref);
+          const cur = snap.exists() ? (snap.data().coins ?? 0) : 0;
+          await updateDoc(ref, { coins: cur + 100 });
+        };
+      });
+
+      usersBody.querySelectorAll(".setCoins").forEach(btn => {
+        btn.onclick = async () => {
+          const val = prompt("Naya coin balance daalein:");
+          if (val === null) return;
+          const num = Number(val);
+          if (!Number.isFinite(num) || num < 0) return alert("Valid number daalein.");
+          await updateDoc(doc(db, "users", btn.dataset.id), { coins: Math.floor(num) });
+        };
+      });
+
+      usersBody.querySelectorAll(".toggleBlock").forEach(btn => {
+        btn.onclick = async () => {
+          const ref = doc(db, "users", btn.dataset.id);
+          const snap = await getDoc(ref);
+          const cur = snap.exists() ? !!snap.data().blocked : false;
+          await updateDoc(ref, { blocked: !cur });
+        };
+      });
     }
 
-    function scoreHand(cards) {
-      if (!cards || cards.length < 3) return 0;
-      const vals = cards.map(c => c.r).sort((a, b) => b - a);
-      const flush = cards.every(c => c.s === cards[0].s);
-      const trio = vals[0] === vals[1] && vals[1] === vals[2];
-      const seq = (vals[0] === vals[1] + 1 && vals[1] === vals[2] + 1) || (vals[0] === 14 && vals[1] === 3 && vals[2] === 2);
-      const pair = vals[0] === vals[1] || vals[1] === vals[2];
-      let cat = 1;
-      if (trio) cat = 6;
-      else if (flush && seq) cat = 5;
-      else if (seq) cat = 4;
-      else if (flush) cat = 3;
-      else if (pair) cat = 2;
-      return cat * 10000 + vals[0] * 256 + vals[1] * 16 + vals[2];
-    }
+    searchInput.addEventListener("input", renderUsers);
 
-    window.enterClub = async function () {
-      const raw = document.getElementById("usernameInput").value.trim();
-      if (!raw) {
-        document.getElementById("loginMsg").textContent = "Username zaroori hai.";
+    document.getElementById("loginBtn").onclick = async () => {
+      loginErr.textContent = "";
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        loginErr.textContent = e.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (unsub) { unsub(); unsub = null; }
+      if (!user) {
+        loginBox.style.display = "block";
+        dashBox.style.display = "none";
         return;
       }
-      const id = raw.toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-      const ref = doc(db, "users", id);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) {
-        await setDoc(ref, {
-          id,
-          username: raw,
-          coins: 0,
-          online: true,
-          lastSeen: serverTimestamp(),
-          createdAt: serverTimestamp()
-        });
-      } else {
-        await updateDoc(ref, { online: true, lastSeen: serverTimestamp() });
-      }
-      localStorage.setItem("tp_user_id", id);
-      startPlayer(id);
-    };
 
-    function startPlayer(id) {
-      document.getElementById("loginBox").style.display = "none";
-      document.getElementById("appBox").style.display = "block";
-      if (unsubUser) unsubUser();
-      unsubUser = onSnapshot(doc(db, "users", id), (snap) => {
-        if (!snap.exists()) return;
-        me = { id: snap.id, ...snap.data() };
-        document.getElementById("meName").textContent = me.username || me.id;
-        document.getElementById("meCoins").textContent = Number(me.coins || 0);
+      const meSnap = await getDoc(doc(db, "users", user.uid));
+      if (!meSnap.exists() || meSnap.data().role !== "admin") {
+        loginErr.textContent = "Is account ko admin access nahi hai.";
+        await signOut(auth);
+        return;
+      }
+
+      document.getElementById("adminInfo").textContent = `Logged in: ${user.email}`;
+      loginBox.style.display = "none";
+      dashBox.style.display = "block";
+
+      unsub = onSnapshot(collection(db, "users"), (snap) => {
+        allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderUsers();
+      }, (err) => {
+        alert("Firestore error: " + err.message);
       });
-      clearInterval(heartbeat);
-      heartbeat = setInterval(() => {
-        updateDoc(doc(db, "users", id), { online: true, lastSeen: serverTimestamp() }).catch(() => {});
-      }, 30000);
-    }
-
-    window.logoutPlayer = async function () {
-      if (currentRoomId) await leaveRoom();
-      if (me) await updateDoc(doc(db, "users", me.id), { online: false, lastSeen: serverTimestamp() }).catch(() => {});
-      clearInterval(heartbeat);
-      localStorage.removeItem("tp_user_id");
-      location.reload();
-    };
-
-    window.createRoom = async function () {
-      if (!me) return;
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      const boot = Number(document.getElementById("bootSelect").value);
-      await setDoc(doc(db, "rooms", code), {
-        boot,
-        pot: 0,
-        currentChaal: boot,
-        turnIdx: 0,
-        status: "waiting",
-        hands: {},
-        packed: {},
-        logs: [`${me.username} ne room ${code} banaya.`],
-        players: [{ id: me.id, name: me.username, seen: false }]
-      });
-      subscribeRoom(code);
-    };
-
-    window.joinRoom = async function () {
-      if (!me) return;
-      const code = document.getElementById("joinCodeInput").value.trim();
-      const ref = doc(db, "rooms", code);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) return alert("Room nahi mila.");
-      const data = snap.data();
-      const players = data.players || [];
-      if (!players.some(p => p.id === me.id)) {
-        if (players.length >= 6) return alert("Room full hai (max 6).");
-        players.push({ id: me.id, name: me.username, seen: false });
-        const logs = [...(data.logs || []), `${me.username} room me aaya.`].slice(-20);
-        await updateDoc(ref, { players, logs });
-      }
-      subscribeRoom(code);
-    };
-
-    function subscribeRoom(code) {
-      currentRoomId = code;
-      seenMine = false;
-      document.getElementById("lobbyBox").style.display = "none";
-      document.getElementById("tableBox").style.display = "block";
-      document.getElementById("roomCode").textContent = code;
-      if (unsubRoom) unsubRoom();
-      unsubRoom = onSnapshot(doc(db, "rooms", code), (snap) => {
-        if (!snap.exists()) return;
-        roomData = snap.data();
-        renderTable();
-      });
-    }
-
-    window.leaveRoom = async function () {
-      if (!currentRoomId || !me) return;
-      const ref = doc(db, "rooms", currentRoomId);
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        const players = (snap.data().players || []).filter(p => p.id !== me.id);
-        await updateDoc(ref, { players });
-      }
-      if (unsubRoom) unsubRoom();
-      currentRoomId = null;
-      roomData = null;
-      document.getElementById("tableBox").style.display = "none";
-      document.getElementById("lobbyBox").style.display = "block";
-    };
-
-    window.shareWhatsApp = function () {
-      if (!currentRoomId) return;
-      const url = location.href.split("?")[0];
-      const msg = encodeURIComponent(`Teen Patti Room Code: ${currentRoomId} — Join here: ${url}`);
-      window.open(`https://wa.me/?text=${msg}`, "_blank");
-    };
-
-    window.startHand = async function () {
-      if (!roomData || !me) return;
-      const players = roomData.players || [];
-      if (players.length < 2) return alert("Kam se kam 2 players chahiye.");
-      const boot = Number(roomData.boot || 50);
-      let pot = 0;
-      const hands = {};
-      for (const p of players) {
-        if (Number(me.coins || 0) < boot && p.id === me.id) return alert("Coins kam hain. Admin se add karwayein.");
-        hands[p.id] = draw3Cards();
-        pot += boot;
-      }
-      await updateDoc(doc(db, "users", me.id), { coins: increment(-boot) });
-      seenMine = false;
-      const logs = [...(roomData.logs || []), `Naya hand shuru! Boot ${boot} liya gaya.`].slice(-20);
-      await updateDoc(doc(db, "rooms", currentRoomId), {
-        status: "playing",
-        pot,
-        currentChaal: boot,
-        turnIdx: 0,
-        hands,
-        packed: {},
-        players: players.map(p => ({ ...p, seen: false })),
-        logs
-      });
-    };
-
-    window.seeCards = async function () {
-      if (!roomData || !me) return;
-      seenMine = true;
-      const players = (roomData.players || []).map(p => p.id === me.id ? { ...p, seen: true } : p);
-      await updateDoc(doc(db, "rooms", currentRoomId), { players });
-      renderTable();
-    };
-
-    window.playChaal = async function (mult) {
-      if (!roomData || !me || roomData.status !== "playing") return;
-      const players = roomData.players || [];
-      const cur = players[(roomData.turnIdx || 0) % players.length];
-      if (!cur || cur.id !== me.id) return alert("Abhi aapki turn nahi hai.");
-      const amt = Number(roomData.currentChaal || roomData.boot || 50) * mult;
-      if (Number(me.coins || 0) < amt) return alert("Coins kam hain. Admin se deposit karwayein.");
-      await updateDoc(doc(db, "users", me.id), { coins: increment(-amt) });
-      const nextIdx = ((roomData.turnIdx || 0) + 1) % players.length;
-      const logs = [...(roomData.logs || []), `${me.username} ne ${amt} chaal dali.`].slice(-20);
-      await updateDoc(doc(db, "rooms", currentRoomId), {
-        pot: increment(amt),
-        currentChaal: amt,
-        turnIdx: nextIdx,
-        logs
-      });
-    };
-
-    window.packHand = async function () {
-      if (!roomData || !me) return;
-      const packed = { ...(roomData.packed || {}), [me.id]: true };
-      const logs = [...(roomData.logs || []), `${me.username} ne pack kiya.`].slice(-20);
-      await updateDoc(doc(db, "rooms", currentRoomId), { packed, logs });
-    };
-
-    window.showWinner = async function () {
-      if (!roomData || !me) return;
-      const players = roomData.players || [];
-      const packed = roomData.packed || {};
-      const hands = roomData.hands || {};
-      const active = players.filter(p => !packed[p.id]);
-      if (!active.length) return;
-      let winner = active[0];
-      let best = scoreHand(hands[winner.id]);
-      for (const p of active.slice(1)) {
-        const sc = scoreHand(hands[p.id]);
-        if (sc > best) { best = sc; winner = p; }
-      }
-      const pot = Number(roomData.pot || 0);
-      await updateDoc(doc(db, "users", winner.id), { coins: increment(pot) });
-      const logs = [...(roomData.logs || []), `Winner: ${winner.name} (+${pot} coins)!`].slice(-20);
-      await updateDoc(doc(db, "rooms", currentRoomId), { status: "waiting", pot: 0, logs });
-    };
-
-    function renderTable() {
-      if (!roomData || !me) return;
-      document.getElementById("roomBoot").textContent = roomData.boot || 0;
-      document.getElementById("roomPot").textContent = roomData.pot || 0;
-      const players = roomData.players || [];
-      const packed = roomData.packed || {};
-      const cur = players[(roomData.turnIdx || 0) % Math.max(players.length, 1)];
-      document.getElementById("turnText").textContent = cur ? `Turn: ${cur.name} • Chaal: ${roomData.currentChaal || 0}` : "Waiting...";
-
-      const myCards = (roomData.hands || {})[me.id] || [];
-      const cardsEl = document.getElementById("myCards");
-      if (!myCards.length) {
-        cardsEl.innerHTML = "";
-      } else if (!seenMine) {
-        cardsEl.innerHTML = [0, 1, 2].map(() => `<div class="playing-card back">TP</div>`).join("");
-      } else {
-        cardsEl.innerHTML = myCards.map(c => {
-          const isRed = c.s === "♥" || c.s === "♦";
-          return `<div class="playing-card ${isRed ? "red" : ""}">${rankLabel(c.r)}${c.s}</div>`;
-        }).join("");
-      }
-
-      document.getElementById("seatsGrid").innerHTML = players.map((p, i) => `
-        <div class="seat ${i === (roomData.turnIdx || 0) % players.length ? "active" : ""}">
-          <b>${p.name}</b><br/>
-          <span class="note">${packed[p.id] ? "Packed" : (p.seen ? "Seen" : "Blind")}</span>
-        </div>
-      `).join("");
-
-      const logEl = document.getElementById("gameLog");
-      logEl.innerHTML = (roomData.logs || []).map(l => `<div>• ${l}</div>`).join("");
-      logEl.scrollTop = logEl.scrollHeight;
-    }
-
-    const savedId = localStorage.getItem("tp_user_id");
-    if (savedId) startPlayer(savedId);
+    });
   </script>
 </body>
 </html>
