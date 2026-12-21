@@ -1,182 +1,21 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teen Patti Club - Admin Panel</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .card { max-width: 960px; margin: 24px auto; background: #1e293b; border-radius: 12px; padding: 20px; }
-    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; font-size: 14px; }
-    input { background: #0f172a; color: #fff; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
-    button { background: #eab308; color: #0f172a; font-weight: 700; cursor: pointer; border: none; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { padding: 10px; border-bottom: 1px solid #334155; text-align: left; font-size: 14px; }
-    .err { color: #f87171; margin-top: 8px; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; margin-right: 6px; }
-  </style>
-</head>
-<body>
-  <div id="loginBox" class="card" style="max-width:420px;">
-    <h2>Admin Login</h2>
-    <input id="adminEmail" type="email" placeholder="Admin Email" autocomplete="username" />
-    <input id="adminPass" type="password" placeholder="Admin Password" autocomplete="current-password" />
-    <button id="loginBtn" style="width:100%;">Login</button>
-    <p id="loginErr" class="err"></p>
-  </div>
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-  <div id="dashBox" class="card" style="display:none;">
-    <div class="top">
-      <div>
-        <h2 style="margin:0;">Teen Patti Club — Users</h2>
-        <small id="adminInfo"></small>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <input id="searchInput" type="text" placeholder="Search name/email..." style="width:220px; margin:0;" />
-        <button id="logoutBtn">Logout</button>
-      </div>
-    </div>
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDboIUSdXpr0bU6eLmdmroV2xNRxpm7TxA",
+  authDomain: "teen-patti-8ff6c.firebaseapp.com",
+  projectId: "teen-patti-8ff6c",
+  storageBucket: "teen-patti-8ff6c.firebasestorage.app",
+  messagingSenderId: "682408214271",
+  appId: "1:682408214271:web:32436bae94c9f0e10096ca",
+  measurementId: "G-1QQ01D5FXB"
+};
 
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Role</th>
-          <th>Coins</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="usersBody"></tbody>
-    </table>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDboIUSDxpr0bU6eLmdmroV2xNRxpm7TxA",
-      authDomain: "teen-patti-8ff6c.firebaseapp.com",
-      projectId: "teen-patti-8ff6c",
-      storageBucket: "teen-patti-8ff6c.firebasestorage.app",
-      messagingSenderId: "682408214271",
-      appId: "1:682408214271:web:32436bae94c9f0e10096ca",
-      measurementId: "G-1QQ01D5FXB"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    let unsub = null;
-    let allUsers = [];
-
-    const loginBox = document.getElementById("loginBox");
-    const dashBox = document.getElementById("dashBox");
-    const loginErr = document.getElementById("loginErr");
-    const usersBody = document.getElementById("usersBody");
-    const searchInput = document.getElementById("searchInput");
-
-    function renderUsers() {
-      const q = searchInput.value.trim().toLowerCase();
-      const rows = allUsers.filter(u =>
-        !q ||
-        (u.name || "").toLowerCase().includes(q) ||
-        (u.email || "").toLowerCase().includes(q)
-      );
-
-      usersBody.innerHTML = "";
-      for (const u of rows) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${u.name || "-"}</td>
-          <td>${u.email || "-"}</td>
-          <td>${u.role || "user"}</td>
-          <td>${u.coins ?? 0}</td>
-          <td>${u.blocked ? "Blocked" : "Active"}</td>
-          <td>
-            <button class="btn-sm add100" data-id="${u.id}">+100</button>
-            <button class="btn-sm setCoins" data-id="${u.id}">Set</button>
-            <button class="btn-sm toggleBlock" data-id="${u.id}">${u.blocked ? "Unblock" : "Block"}</button>
-          </td>
-        `;
-        usersBody.appendChild(tr);
-      }
-
-      usersBody.querySelectorAll(".add100").forEach(btn => {
-        btn.onclick = async () => {
-          const ref = doc(db, "users", btn.dataset.id);
-          const snap = await getDoc(ref);
-          const cur = snap.exists() ? (snap.data().coins ?? 0) : 0;
-          await updateDoc(ref, { coins: cur + 100 });
-        };
-      });
-
-      usersBody.querySelectorAll(".setCoins").forEach(btn => {
-        btn.onclick = async () => {
-          const val = prompt("Naya coin balance daalein:");
-          if (val === null) return;
-          const num = Number(val);
-          if (!Number.isFinite(num) || num < 0) return alert("Valid number daalein.");
-          await updateDoc(doc(db, "users", btn.dataset.id), { coins: Math.floor(num) });
-        };
-      });
-
-      usersBody.querySelectorAll(".toggleBlock").forEach(btn => {
-        btn.onclick = async () => {
-          const ref = doc(db, "users", btn.dataset.id);
-          const snap = await getDoc(ref);
-          const cur = snap.exists() ? !!snap.data().blocked : false;
-          await updateDoc(ref, { blocked: !cur });
-        };
-      });
-    }
-
-    searchInput.addEventListener("input", renderUsers);
-
-    document.getElementById("loginBtn").onclick = async () => {
-      loginErr.textContent = "";
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminPass").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (e) {
-        loginErr.textContent = e.message;
-      }
-    };
-
-    document.getElementById("logoutBtn").onclick = () => signOut(auth);
-
-    onAuthStateChanged(auth, async (user) => {
-      if (unsub) { unsub(); unsub = null; }
-      if (!user) {
-        loginBox.style.display = "block";
-        dashBox.style.display = "none";
-        return;
-      }
-
-      const meSnap = await getDoc(doc(db, "users", user.uid));
-      if (!meSnap.exists() || meSnap.data().role !== "admin") {
-        loginErr.textContent = "Is account ko admin access nahi hai.";
-        await signOut(auth);
-        return;
-      }
-
-      document.getElementById("adminInfo").textContent = `Logged in: ${user.email}`;
-      loginBox.style.display = "none";
-      dashBox.style.display = "block";
-
-      unsub = onSnapshot(collection(db, "users"), (snap) => {
-        allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderUsers();
-      }, (err) => {
-        alert("Firestore error: " + err.message);
-      });
-    });
-  </script>
-</body>
-</html>
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
