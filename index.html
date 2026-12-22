@@ -1,21 +1,159 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teen Patti Club — Game & Admin</title>
+  <style>
+    :root{
+      --bg:#07130f;--panel:#0e231c;--panel2:#133026;--gold:#f0c45d;--gold2:#b88725;
+      --text:#f5f7f6;--muted:#9fb3ab;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{margin:0;background:radial-gradient(circle at top,#143a2c,var(--bg) 65%);color:var(--text);min-height:100vh}
+    header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(8,20,16,.9);border-bottom:1px solid rgba(240,196,93,.25);position:sticky;top:0;z-index:20}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;color:var(--gold)}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:var(--panel2);color:var(--text);border:1px solid rgba(240,196,93,.25)}
+    button.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#141004;border:0}
+    button.ok{background:var(--ok);color:#06210f}
+    button.bad{background:var(--bad);color:#fff}
+    button.active{outline:2px solid var(--gold)}
+    input,select{background:#091813;color:var(--text);border:1px solid rgba(240,196,93,.3);border-radius:10px;padding:9px 12px;outline:none}
+    .wrap{max-width:1120px;margin:18px auto;padding:0 14px 40px}
+    .card{background:var(--panel);border:1px solid rgba(240,196,93,.22);border-radius:16px;padding:16px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(240,196,93,.14);color:var(--gold);font-size:.82rem;font-weight:700}
+    .table-felt{background:radial-gradient(circle,#185c42,#0b2b1f 75%);border:4px solid var(--gold2);border-radius:28px;padding:18px;box-shadow:0 12px 35px rgba(0,0,0,.45)}
+    .cards{display:flex;gap:8px;justify-content:center;margin:12px 0}
+    .playing-card{width:64px;height:90px;border-radius:10px;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-weight:800;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+    .playing-card.red{color:#c81e1e}
+    table{width:100%;border-collapse:collapse;font-size:.9rem}
+    th,td{padding:9px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+    .muted{color:var(--muted);font-size:.88rem}
+    .hide{display:none}
+    .toast{position:fixed;bottom:18px;right:18px;background:#112920;border:1px solid var(--gold);color:var(--text);padding:12px 16px;border-radius:12px;z-index:99;max-width:340px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">♠ Teen Patti Club</div>
+  <div class="row">
+    <span id="hdrUser" class="pill">Guest</span>
+    <span id="hdrCoins" class="pill">Coins: 0</span>
+    <button id="tabGameBtn" class="active" onclick="switchView('game')">Game</button>
+    <button id="tabAdminBtn" onclick="switchView('admin')">Admin Panel</button>
+    <button id="logoutBtn" class="hide" onclick="logoutUser()">Logout</button>
+  </div>
+</header>
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyDboIUSdXpr0bU6eLmdmroV2xNRxpm7TxA",
-  authDomain: "teen-patti-8ff6c.firebaseapp.com",
-  projectId: "teen-patti-8ff6c",
-  storageBucket: "teen-patti-8ff6c.firebasestorage.app",
-  messagingSenderId: "682408214271",
-  appId: "1:682408214271:web:32436bae94c9f0e10096ca",
-  measurementId: "G-1QQ01D5FXB"
-};
+<div class="wrap">
+  <!-- GAME VIEW -->
+  <section id="gameView">
+    <div id="authCard" class="card">
+      <div class="row" style="margin-bottom:12px">
+        <button id="authLoginTab" class="gold" onclick="setAuthMode('login')">Login</button>
+        <button id="authRegTab" onclick="setAuthMode('register')">New Registration (0 Coins)</button>
+      </div>
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+      <div id="loginBox" class="grid">
+        <input id="loginId" placeholder="Username या Email ID" />
+        <input id="loginPass" type="password" placeholder="Password" />
+        <button class="gold" onclick="loginUser()">Login karein</button>
+      </div>
+
+      <div id="regBox" class="grid hide">
+        <input id="regEmail" type="email" placeholder="Email ID" />
+        <input id="regUser" placeholder="Username" />
+        <input id="regPass" type="password" placeholder="Password" />
+        <label class="row muted"><input id="otpToggle" type="checkbox" checked /> Free OTP Verification</label>
+        <div class="row">
+          <button onclick="sendOtp()">OTP Bhejein</button>
+          <input id="otpInput" placeholder="OTP (e.g. 1234)" style="width:120px" />
+        </div>
+        <button class="gold" onclick="registerUser()">Register (0 Coins)</button>
+      </div>
+    </div>
+
+    <div id="lobbyCard" class="card hide">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h3 style="margin:0">Game Lobby</h3>
+          <div class="muted">Boot Amount: 5 से 200 | Random Table Switch & Custom Room</div>
+        </div>
+        <div class="row">
+          <button onclick="openWaModal('deposit')">Deposit (WhatsApp)</button>
+          <button onclick="openWaModal('withdraw')">Withdraw (WhatsApp)</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card" style="margin:0">
+          <h4 style="margin:0 0 8px">1. Random / Public Table</h4>
+          <div class="row">
+            <select id="bootSelect"></select>
+            <button class="gold" onclick="joinRandomTable()">Join Table</button>
+          </div>
+        </div>
+        <div class="card" style="margin:0">
+          <h4 style="margin:0 0 8px">2. Custom Friend Room</h4>
+          <div class="row" style="margin-bottom:8px">
+            <button class="ok" onclick="createCustomRoom()">Create Room</button>
+            <button onclick="shareRoomWa()">WhatsApp Invite</button>
+          </div>
+          <div class="row">
+            <input id="joinCodeInput" placeholder="6-digit Code" style="width:130px" />
+            <button onclick="joinCustomRoom()">Join</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tableCard" class="card hide">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="row">
+          <span id="roomLabel" class="pill">Table #1</span>
+          <span id="bootLabel" class="pill">Boot: 5</span>
+          <span id="potLabel" class="pill">Pot: 0</span>
+        </div>
+        <div class="row">
+          <button onclick="switchTable()">Switch Table</button>
+          <button class="bad" onclick="leaveTable()">Leave</button>
+        </div>
+      </div>
+      <div class="table-felt">
+        <div class="muted" style="text-align:center" id="tableStatus">Ready to deal</div>
+        <div id="playerCards" class="cards"></div>
+        <div id="handRankLabel" style="text-align:center;color:var(--gold);font-weight:800"></div>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <button class="gold" onclick="startRound()">Deal / Start</button>
+          <button onclick="toggleSeen()">Seen / Blind</button>
+          <button class="ok" onclick="doChaal(1)">Chaal</button>
+          <button onclick="doChaal(2)">2x Raise</button>
+          <button onclick="doShow()">Show</button>
+          <button class="bad" onclick="doPack()">Pack</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN VIEW -->
+  <section id="adminView" class="hide">
+    <div id="adminLoginCard" class="card">
+      <h3 style="margin:0 0 10px">Admin Login</h3>
+      <div class="grid">
+        <input id="adminUserInput" placeholder="Admin Username" />
+        <input id="adminPassInput" type="password" placeholder="Admin Password" />
+        <button class="gold" onclick="adminLogin()">Admin Open</button>
+      </div>
+    </div>
+
+    <div id="adminDash" class="hide">
+      <div class="grid">
+        <div class="card"><div class="muted">Total Users</div><h2 id="statUsers" style="margin:4px 0">0</h2></div>
+        <div class="card"><div class="muted">Total Coins</div><h2 id="statCoins" style="margin:4px 0">0</h2></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px">WhatsApp & Link Settings (Live)</h3>
+        <div class="grid">
